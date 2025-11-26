@@ -1,0 +1,8 @@
+{
+  "title": "Minimal Todo App",
+  "description": "A minimal FastAPI todo list with a lightweight web UI.",
+  "icon": "icon.svg",
+  "plugin": {
+    "menu": []
+  }
+}
