@@ -14,6 +14,7 @@ A tiny FastAPI-powered todo list with a clean web UI. Use the Pinokio launcher t
 - The web UI lives at `/` and talks to a simple JSON API.
 - Todos are stored in memory for simplicity; restarting the app clears the list.
 - The server binds to `127.0.0.1` on the next available port chosen by Pinokio.
+- UI supports a light/dark toggle that remembers your choice in local storage.
 
 ## API
 

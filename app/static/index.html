@@ -6,19 +6,33 @@
   <title>Minimal TODO App</title>
   <style>
     :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --card-shadow: 0 20px 60px rgba(15, 23, 42, 0.15);
+      --accent: #0ea5e9;
+      --text: #0b1222;
+      --muted: #4b5563;
+      --danger: #dc2626;
+      --input-bg: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] {
       --bg: #0f172a;
       --panel: #111827;
+      --card-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
       --accent: #38bdf8;
       --text: #e5e7eb;
       --muted: #9ca3af;
       --danger: #f87171;
+      --input-bg: #0b1222;
+      --border: rgba(255, 255, 255, 0.08);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at 20% 20%, rgba(56,189,248,0.15), transparent 25%), var(--bg);
+      background: radial-gradient(circle at 20% 20%, rgba(56,189,248,0.12), transparent 25%), var(--bg);
       color: var(--text);
       display: flex;
       justify-content: center;
@@ -28,10 +42,10 @@
     .card {
       width: min(800px, 100%);
       background: var(--panel);
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
       border-radius: 16px;
       padding: 24px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+      box-shadow: var(--card-shadow);
     }
     h1 {
       margin: 0 0 8px;
@@ -39,8 +53,41 @@
       letter-spacing: -0.02em;
     }
     p.lead {
-      margin: 0 0 20px;
+      margin: 0;
       color: var(--muted);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .theme-toggle {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+    .theme-toggle:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(14,165,233,0.15);
+      border-color: rgba(14,165,233,0.35);
+    }
+    .theme-toggle .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(14,165,233,0.15);
     }
     form {
       display: flex;
@@ -52,8 +99,8 @@
       flex: 1 1 240px;
       padding: 12px 14px;
       border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.08);
-      background: #0b1222;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
       color: var(--text);
       font-size: 16px;
     }
@@ -87,8 +134,8 @@
       gap: 12px;
       padding: 12px 14px;
       border-radius: 12px;
-      background: #0b1222;
-      border: 1px solid rgba(255,255,255,0.06);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
     }
     li.completed .title {
       text-decoration: line-through;
@@ -134,7 +181,13 @@
 <body>
   <main class="card">
     <h1>Minimal TODO</h1>
-    <p class="lead">Track tasks with a tiny FastAPI backend and clean UI.</p>
+    <div class="header">
+      <p class="lead">Track tasks with a tiny FastAPI backend and clean UI.</p>
+      <button id="theme-toggle" class="theme-toggle" type="button">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="label">Switch to Dark</span>
+      </button>
+    </div>
     <div id="status"></div>
     <form id="todo-form">
       <input id="todo-input" type="text" name="title" placeholder="Add a task and press Enter" autocomplete="off" required>
@@ -149,6 +202,9 @@
     const input = document.getElementById('todo-input');
     const list = document.getElementById('todo-list');
     const statusBox = document.getElementById('status');
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeLabel = themeToggle.querySelector('.label');
+    const THEME_KEY = 'todo-theme';
 
     const setStatus = (msg, error = false) => {
       statusBox.textContent = msg || '';
@@ -166,6 +222,25 @@
       }
       if (res.status === 204) return null;
       return res.json();
+    };
+
+    const applyTheme = (theme) => {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeLabel.textContent = theme === 'dark' ? 'Switch to Light' : 'Switch to Dark';
+    };
+
+    const initTheme = () => {
+      const stored = localStorage.getItem(THEME_KEY);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = stored || (prefersDark ? 'dark' : 'light');
+      applyTheme(theme);
+    };
+
+    const toggleTheme = () => {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
     };
 
     const renderTodos = (todos) => {
@@ -260,7 +335,11 @@
       }
     });
 
-    window.addEventListener('DOMContentLoaded', loadTodos);
+    themeToggle.addEventListener('click', toggleTheme);
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadTodos();
+    });
   </script>
 </body>
 </html>
